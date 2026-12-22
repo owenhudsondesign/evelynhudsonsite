@@ -1,5 +1,7 @@
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const PAGE_PATTERN = /^art-\d{4}#[a-z0-9-]{1,100}$/;
+
 const clean = (value, max) => (typeof value === 'string' ? value.trim().slice(0, max) : '');
 
 const parse = (body) => ({
@@ -7,18 +9,31 @@ const parse = (body) => ({
   email: clean(body?.email, 254),
   message: clean(body?.message, 5000),
   fax: clean(body?.fax, 100),
+  painting: clean(body?.painting, 200).replace(/\s+/g, ' '),
+  page: PAGE_PATTERN.test(body?.page) ? body.page : '',
 });
 
-async function sendMessage({ name, email, message }, { apiKey, to }) {
+const compose = ({ name, email, message, painting, page }) => ({
+  subject: painting ? `Question about ${painting}` : `Website message from ${name || email}`,
+  text: [
+    message,
+    '',
+    ...(painting ? [`Painting: ${painting}`] : []),
+    ...(page ? [`https://evelynhudson.com/${page}`] : []),
+    `Name: ${name || 'Not given'}`,
+    `Email: ${email}`,
+  ].join('\n'),
+});
+
+async function sendMessage(fields, { apiKey, to }) {
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
       from: 'evelynhudson.com <noreply@owenhudsondesign.com>',
       to,
-      reply_to: email,
-      subject: `Website message from ${name || email}`,
-      text: `${message}\n\nName: ${name || 'Not given'}\nEmail: ${email}`,
+      reply_to: fields.email,
+      ...compose(fields),
     }),
   });
   if (!response.ok) throw new Error(`Resend ${response.status}: ${await response.text()}`);

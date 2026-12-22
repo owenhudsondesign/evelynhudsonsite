@@ -330,10 +330,18 @@
   }
 }
 
+@media screen and (min-width: 480px) {
+  .paintings-grid {
+    --nav-space: max(235px, 15vw);
+    width: auto;
+    margin-left: var(--nav-space);
+    margin-right: max(30px, calc(100vw - var(--nav-space) - 1200px), 5vw);
+  }
+}
+
 @media screen and (max-width: 479px) {
   .hero-title {
     margin-top: 20px;
-    margin-left: 10px;
   }
 
   .paintings-grid {
