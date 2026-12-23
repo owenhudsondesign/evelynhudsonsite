@@ -1,6 +1,4 @@
 (function () {
-  // "Title, medium, size, year"
-  const CAPTION = /^(.*?),\s*((?:oil|wool|\d).*?),\s*(\d{4})$/;
   const EASE = 'cubic-bezier(.2, .7, .2, 1)';
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ms = (n) => (reduced.matches ? 0 : n);
@@ -9,11 +7,10 @@
   function toPainting(link) {
     const img = link.querySelector('img');
     const caption = link.parentElement.querySelector('.image-caption').textContent.trim();
-    const [, title, details, year] = caption.match(CAPTION) || [null, caption, '', ''];
+    const { title, details, year, slug } = link.dataset;
     const srcset = img.getAttribute('srcset');
     return {
-      caption, title, details, year, srcset,
-      slug: title.toLowerCase().replace(/[^a-z0-9\s-]/g, '').trim().replace(/\s+/g, '-'),
+      caption, title, details, year, slug, srcset,
       src: img.getAttribute('src'),
       small: srcset.split(' ')[0],
       width: Number(img.getAttribute('width')),
@@ -471,7 +468,7 @@
     const link = event.target.closest('.painting-link');
     if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
     event.preventDefault();
-    const { slug } = toPainting(link);
+    const { slug } = link.dataset;
     history.scrollRestoration = 'manual';
     history.pushState({ viewer: true }, '', '#' + slug);
     pushed = true;

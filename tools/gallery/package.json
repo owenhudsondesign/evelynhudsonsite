@@ -1,0 +1,12 @@
+{
+  "name": "evelyn-gallery",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "sharp": "^0.35.6"
+  }
+}

@@ -268,16 +268,13 @@
   }
 
   .viewer-years {
-    grid-template-columns: repeat(7, auto);
     justify-content: space-between;
     gap: 0;
     width: 100%;
-    display: grid;
   }
 
   .viewer-years [data-do="overview"] {
-    grid-column: 1 / -1;
-    justify-self: start;
+    margin-right: calc(100% - 100px);
   }
 
   .viewer-top [data-do="close"] {
