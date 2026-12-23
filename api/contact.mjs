@@ -19,7 +19,7 @@ const parse = (body) => ({
 });
 
 const compose = ({ name, email, message, painting, page }) => ({
-  subject: painting ? 'Painting Inquiry' : `Website message from ${name || email}`,
+  subject: painting ? `Painting Inquiry: ${painting}` : `Website message from ${name || email}`,
   text: [
     message,
     '',
