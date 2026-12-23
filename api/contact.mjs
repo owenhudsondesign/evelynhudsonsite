@@ -1,3 +1,8 @@
+import { createLimiter } from './_rate-limit.mjs';
+
+const WINDOW_MINUTES = 10;
+const allow = createLimiter({ limit: 5, windowMs: WINDOW_MINUTES * 60 * 1000 });
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const PAGE_PATTERN = /^art-\d{4}#[a-z0-9-]{1,100}$/;
@@ -43,6 +48,11 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return res.status(405).json({ success: false, error: 'Method not allowed' });
+  }
+
+  if (!allow(req.headers['x-real-ip'] || 'unknown')) {
+    res.setHeader('Retry-After', String(WINDOW_MINUTES * 60));
+    return res.status(429).json({ success: false, error: 'Too many messages. Please try again in a few minutes.' });
   }
 
   try {
