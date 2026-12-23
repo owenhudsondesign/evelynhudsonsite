@@ -167,6 +167,11 @@
   font-size: 15px;
 }
 
+.text-link {
+  color: inherit;
+  text-decoration: underline;
+}
+
 .text-span, .text-span-2, .text-span-3, .text-span-4, .text-span-5, .text-span-6, .text-span-7 {
   font-weight: 700;
 }
